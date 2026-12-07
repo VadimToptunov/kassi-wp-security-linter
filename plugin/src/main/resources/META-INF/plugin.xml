@@ -65,6 +65,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <p><b>1.8.0</b>: precision. The Joomla inspections (<b>JL-005</b> SQLi, <b>JL-006</b> reflected XSS,
+    <b>JL-007</b> LFI) now treat a JInput getter (<code>getString()</code>, <code>getRaw()</code>,
+    <code>getPath()</code>, <code>getHtml()</code>, …) as request input only when it is called on a
+    request-input object (<code>$input</code>/<code>$jinput</code>, or a chained <code>-&gt;input</code>
+    property). A same-named method on an unrelated object — e.g. a config/env's
+    <code>$this-&gt;env-&gt;getString()</code> — is no longer mistaken for request input, removing a
+    class of false positives on non-Joomla code.</p>
     <p><b>1.7.0</b>: precision pass plus a catalog addition. <b>WP-004</b> (unprotected REST route) no
     longer flags OAuth 2.0 token-family routes, which authenticate by their own grant rather than a
     WordPress capability. <b>WP-006</b> (reflected XSS) now scopes its Host-header source to

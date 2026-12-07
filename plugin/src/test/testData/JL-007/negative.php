@@ -26,3 +26,16 @@ function jl007_numeric($input) {
     $id = $input->getInt('id');                // numeric -> safe
     readfile('/cache/' . $id . '.dat');
 }
+
+// A same-named getString() on a NON-input object (config/env) is not request input, so the Joomla
+// JInput source must not match it. Mirrors a real false positive (really-simple-ssl EmailService).
+function jl007_nonrequest_getstring($env) {
+    require_once $env->getString('plugin.path') . '/mailer/class-mail.php';
+}
+
+class Jl007Env {
+    private $env;
+    public function load() {
+        require_once $this->env->getString('plugin.path') . '/mailer/class-mail.php';
+    }
+}
