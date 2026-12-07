@@ -65,6 +65,14 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <p><b>1.7.0</b>: precision pass plus a catalog addition. <b>WP-004</b> (unprotected REST route) no
+    longer flags OAuth 2.0 token-family routes, which authenticate by their own grant rather than a
+    WordPress capability. <b>WP-006</b> (reflected XSS) now scopes its Host-header source to
+    <code>HTTP_HOST</code> and <code>HTTP_X_FORWARDED_HOST</code> only, removing false positives on
+    unrelated server variables. New catalog rule <b>WP-020</b> — cross-role stored XSS (CWE-79): request
+    input persisted to options/meta and later echoed on an admin page; detection runs in the project-wide
+    analysis pass (it needs the whole plugin at once), so it appears in the rule catalog without producing
+    per-file IDE warnings.</p>
     <p><b>1.6.0</b>: new inspection <b>WP-019</b> — dynamic callback / arbitrary function invocation
     (CWE-94). Flags request data used as the callable in <code>call_user_func()</code> or
     <code>call_user_func_array()</code> without an allow-list (<code>sanitize_text_field()</code> does not
