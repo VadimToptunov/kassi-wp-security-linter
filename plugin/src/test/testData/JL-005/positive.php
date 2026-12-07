@@ -3,7 +3,7 @@
 
 function jl005_getstring($db, $input) {
     $alias = $input->getString('alias');
-    $db->setQuery(<error descr="SQL built from request data (->getstring()) reaches $db->setQuery() without $db->quote()/escape() or an (int) cast">"SELECT * FROM #__zoo_item WHERE alias = '" . $alias . "'"</error>);
+    $db->setQuery(<error descr="SQL built from request data ($input->getstring()) reaches $db->setQuery() without $db->quote()/escape() or an (int) cast">"SELECT * FROM #__zoo_item WHERE alias = '" . $alias . "'"</error>);
     return $db->loadObject();
 }
 

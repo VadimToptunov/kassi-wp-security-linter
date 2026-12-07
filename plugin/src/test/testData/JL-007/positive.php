@@ -4,7 +4,7 @@
 // getString keeps '/' and '..', so it carries traversal into require_once.
 function jl007_require_getstring($app) {
     $view = $app->input->getString('view');
-    require_once <warning descr="File path built from request data (->getstring()) reaches require_once without basename(), JPath::clean() or a realpath() check">JPATH_COMPONENT . '/views/' . $view . '/view.html.php'</warning>;
+    require_once <warning descr="File path built from request data ($input->getstring()) reaches require_once without basename(), JPath::clean() or a realpath() check">JPATH_COMPONENT . '/views/' . $view . '/view.html.php'</warning>;
 }
 
 function jl007_readfile_superglobal() {
@@ -13,5 +13,5 @@ function jl007_readfile_superglobal() {
 
 function jl007_filegetcontents_getpath($input) {
     $p = $input->getPath('tpl');
-    return file_get_contents(<warning descr="File path built from request data (->getpath()) reaches file_get_contents() without basename(), JPath::clean() or a realpath() check">JPATH_ROOT . '/' . $p</warning>);
+    return file_get_contents(<warning descr="File path built from request data ($input->getpath()) reaches file_get_contents() without basename(), JPath::clean() or a realpath() check">JPATH_ROOT . '/' . $p</warning>);
 }
