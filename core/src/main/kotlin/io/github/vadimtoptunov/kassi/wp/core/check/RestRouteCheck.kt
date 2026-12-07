@@ -33,6 +33,7 @@ class RestRouteCheck(private val rule: Rule) {
     private val openCallbacks = rule.params.strings("open_permission_callbacks").map { it.lowercase() }.toSet()
     private val privilegedSinks = CallTarget.parseAll(rule.params.strings("privileged_sinks"))
     private val capabilityChecks = CallTarget.parseAll(rule.params.strings("capability_checks"))
+    private val handlerAuthChecks = CallTarget.parseAll(rule.params.strings("handler_auth_checks"))
     private val oauthUnauthPaths = rule.params.strings("oauth_unauth_paths")
         .map { it.lowercase().trimEnd('/').removePrefix("/") }
     // Last segment of each full path (e.g. "oauth/token" → "token"). Used as a looser signal when the
@@ -139,6 +140,9 @@ class RestRouteCheck(private val rule: Rule) {
                     "whose handler calls $sink() without a capability check: anyone can call it",
             )
         }
+        // Silent when the handler authenticates the request itself (signed handshake / login / token
+        // endpoint) — the documented reason these routes carry an always-true permission_callback.
+        if (handlerAuthenticates(entries["callback"], reportOn)) return null
         // Otherwise weak: intentionally public write routes are declared the same way.
         return Finding(
             rule.id, callback,
@@ -146,6 +150,15 @@ class RestRouteCheck(private val rule: Rule) {
                 "Unless the handler authenticates the request itself, anyone can call it",
             weak = true,
         )
+    }
+
+    /** True when the route handler, resolved in the same file, authenticates the request itself. */
+    private fun handlerAuthenticates(handlerRef: AstNode?, site: AstNode): Boolean {
+        if (handlerRef == null || handlerAuthChecks.isEmpty()) return false
+        val file = site.ancestors().lastOrNull() ?: return false
+        val callables = Callables(file)
+        val handler = callables.resolve(handlerRef, site) ?: return false
+        return HandlerFacts(handler, callables).anyMatch(handlerAuthChecks)
     }
 
     private fun privilegedSinkOf(handlerRef: AstNode?, site: AstNode): String? {

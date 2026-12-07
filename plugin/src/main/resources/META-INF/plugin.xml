@@ -65,6 +65,13 @@
     ]]></description>
 
     <change-notes><![CDATA[
+    <p><b>1.9.0</b>: precision. <b>WP-004</b> (unprotected REST route) now silences the weak
+    always-true <code>permission_callback</code> finding when the route handler, resolved in the same
+    file, authenticates the request itself with a high-signal auth primitive (nonce check,
+    <code>wp_validate_auth_cookie</code>, <code>hash_equals</code>/<code>hash_hmac</code>,
+    <code>sodium</code>/<code>openssl</code> signature verify, or a capability check). Intentionally
+    public write routes (form submissions) and handlers proven only cross-file still report, so a
+    genuinely unprotected endpoint is never hidden.</p>
     <p><b>1.8.0</b>: precision. The Joomla inspections (<b>JL-005</b> SQLi, <b>JL-006</b> reflected XSS,
     <b>JL-007</b> LFI) now treat a JInput getter (<code>getString()</code>, <code>getRaw()</code>,
     <code>getPath()</code>, <code>getHtml()</code>, …) as request input only when it is called on a
