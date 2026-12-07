@@ -65,15 +65,43 @@ function p_rest_save($request) {
     update_option('p_rest', $request->get_param('v'));
 }
 
-// Handler checks the capability itself: stays weak.
+// Handler enforces the capability itself (returns WP_Error otherwise): it authenticates the request,
+// so the always-true permission_callback is silenced.
 register_rest_route('p/v1', '/k', [
     'methods' => 'POST',
     'callback' => 'p_rest_checked',
-    'permission_callback' => <weak_warning descr="permission_callback always allows access on a state-changing REST route (POST). Unless the handler authenticates the request itself, anyone can call it">'__return_true'</weak_warning>,
+    'permission_callback' => '__return_true',
 ]);
 function p_rest_checked($request) {
     if (!current_user_can('manage_options')) {
         return new WP_Error('forbidden');
     }
     update_option('p_rest', $request->get_param('v'));
+}
+
+// Signed-handshake endpoint: the handler verifies an HMAC with hash_equals (as a real auth controller
+// does), so it authenticates the request itself -> silent.
+register_rest_route('p/v1', '/l', [
+    'methods' => 'POST',
+    'callback' => 'p_rest_signed',
+    'permission_callback' => '__return_true',
+]);
+function p_rest_signed($request) {
+    $sig = $request->get_header('x-signature');
+    if (!hash_equals(hash_hmac('sha256', $request->get_body(), P_SECRET), $sig)) {
+        return new WP_Error('forbidden');
+    }
+    update_option('p_signed', '1');
+}
+
+// Genuinely public write route (a form submission): the handler does NOT authenticate, so it stays a
+// weak finding — the suppression must not hide this.
+register_rest_route('p/v1', '/m', [
+    'methods' => 'POST',
+    'callback' => 'p_public_form',
+    'permission_callback' => <weak_warning descr="permission_callback always allows access on a state-changing REST route (POST). Unless the handler authenticates the request itself, anyone can call it">'__return_true'</weak_warning>,
+]);
+function p_public_form($request) {
+    $msg = sanitize_text_field($request->get_param('message'));
+    wp_insert_post(['post_type' => 'feedback', 'post_content' => $msg]);
 }
